@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
@@ -20,6 +21,15 @@ public class TeleopDecode extends LinearOpMode {
     private DcMotor leftBack = null;
     private DcMotor rightBack = null;
 
+    // En esta parte nosotros declaramos los motors de los subsistemas.
+
+    private DcMotor shooter = null;
+
+    // En esta parte, nosotros declaramos los servos de los subsistemas.
+
+    private CRServo leftTransfer = null;
+    private CRServo rightTransfer = null;
+
     @Override
     public  void runOpMode ()  {
 
@@ -27,10 +37,19 @@ public class TeleopDecode extends LinearOpMode {
         al programa en donde encontrar cada unos de los componentes en
         el Control Hub.
          */
-        rightFront = hardwareMap.get(DcMotor.class,"rightFront");
-        rightBack  = hardwareMap.get(DcMotor.class,"rightBack");
-        leftFront = hardwareMap.get(DcMotor.class, "leftFront");
-        leftBack = hardwareMap.get(DcMotor.class,"leftBack");
+        rightFront = hardwareMap.get(DcMotor.class,"FrontRight");
+        rightBack  = hardwareMap.get(DcMotor.class,"RearRight");
+        leftFront = hardwareMap.get(DcMotor.class, "FrontLeft");
+        leftBack = hardwareMap.get(DcMotor.class,"RearLeft");
+
+        // Aqui le indicamos al algorismo en donde loalizar los subsistemas:
+
+        shooter = hardwareMap.get(DcMotor.class,"Shooter");
+
+        // En esta partes hacemos lo mismo, pero para los servos
+
+        leftTransfer = hardwareMap.get(CRServo.class,"LeftTransfer");
+        rightTransfer = hardwareMap.get(CRServo.class,"RightTransfer");
 
         /* En esta parte es en donde nosotros indicamos la direccion que el programa
         va a asumir como potencia positivas
@@ -41,6 +60,10 @@ public class TeleopDecode extends LinearOpMode {
         rightBack.setDirection(DcMotor.Direction.FORWARD);
         leftBack.setDirection(DcMotor.Direction.REVERSE);
 
+        // En esta parte revertimos la orientacion de potencia de los subsistemas - para los servos.
+
+        rightTransfer.setDirection(CRServo.Direction.REVERSE);
+
         waitForStart();
         while (opModeIsActive()) {
 
@@ -48,17 +71,17 @@ public class TeleopDecode extends LinearOpMode {
             assignando a cada unos de los botones que utlizaremos para manejar el
             Drive Train.
              */
-            double x = -gamepad1.left_stick_x;
-            double y = gamepad1.left_stick_y;
+            double y = -gamepad1.left_stick_y; // The logic of y is reversed
+            double x = gamepad1.left_stick_x;
             double rotation = gamepad1.right_stick_x;
 
             /* Aqui es en donde nosotros declaramos las potencias que correspondiria
             a cada unos de los motores
              */
-            double leftFrontPower =(x + y - rotation);
-            double leftRearPower = (x - y + rotation);
-            double rightFrontPower = (x - y - rotation);
-            double rightRearPower = (x + y + rotation);
+            double leftFrontPower =(y + x + rotation);
+            double leftRearPower = (y - x + rotation);
+            double rightFrontPower = (y - x - rotation);
+            double rightRearPower = (y + x - rotation);
 
 
             /* Aqui es en donde le establecemos las potencias que le correspondiria
@@ -69,6 +92,20 @@ public class TeleopDecode extends LinearOpMode {
             leftBack.setPower(leftRearPower);
             rightFront.setPower(rightFrontPower);
             rightBack.setPower(rightRearPower);
+
+            if (gamepad1.left_trigger > 0.2) {
+                shooter.setPower(0.7);
+            }
+            if(gamepad1.right_trigger > 0.2) {
+                leftTransfer.setPower(1);
+                rightTransfer.setPower(1);
+            }
+
+            else {
+                shooter.setPower(0);
+                leftTransfer.setPower(0);
+                rightTransfer.setPower(0);
+            }
 
         }
 
