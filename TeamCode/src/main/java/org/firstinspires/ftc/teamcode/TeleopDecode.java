@@ -27,10 +27,10 @@ public class TeleopDecode extends LinearOpMode {
         al programa en donde encontrar cada unos de los componentes en
         el Control Hub.
          */
-        rightFront = hardwareMap.get(DcMotor.class,"rightFront");
-        rightBack  = hardwareMap.get(DcMotor.class,"rightBack");
-        leftFront = hardwareMap.get(DcMotor.class, "leftFront");
-        leftBack = hardwareMap.get(DcMotor.class,"leftBack");
+        rightFront = hardwareMap.get(DcMotor.class,"FrontRight");
+        rightBack  = hardwareMap.get(DcMotor.class,"RearRight");
+        leftFront = hardwareMap.get(DcMotor.class, "FrontLeft");
+        leftBack = hardwareMap.get(DcMotor.class,"RearLeft");
 
         /* En esta parte es en donde nosotros indicamos la direccion que el programa
         va a asumir como potencia positivas
@@ -48,17 +48,17 @@ public class TeleopDecode extends LinearOpMode {
             assignando a cada unos de los botones que utlizaremos para manejar el
             Drive Train.
              */
-            double x = -gamepad1.left_stick_x;
-            double y = gamepad1.left_stick_y;
+            double y = -gamepad1.left_stick_y; // The logic of y is reversed
+            double x = gamepad1.left_stick_x;
             double rotation = gamepad1.right_stick_x;
 
             /* Aqui es en donde nosotros declaramos las potencias que correspondiria
             a cada unos de los motores
              */
-            double leftFrontPower =(x + y - rotation);
-            double leftRearPower = (x - y + rotation);
-            double rightFrontPower = (x - y - rotation);
-            double rightRearPower = (x + y + rotation);
+            double leftFrontPower =(y + x + rotation);
+            double leftRearPower = (y - x + rotation);
+            double rightFrontPower = (y - x - rotation);
+            double rightRearPower = (y + x - rotation);
 
 
             /* Aqui es en donde le establecemos las potencias que le correspondiria
